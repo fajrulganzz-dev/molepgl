@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPL Draft Pick Overlay System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+        :root {
+            --bg-dark: #070b14;
+            --bg-panel: #111927;
+            --blue-primary: #00a8ff;
+            --blue-glow: rgba(0, 168, 255, 0.5);
+            --red-primary: #ff3b5c;
+            --red-glow: rgba(255, 59, 92, 0.5);
+            --gold: #f5b942;
+            --text-main: #f0f4f8;
+            --text-muted: #8b9bb4;
+            --border-color: #233148;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes pulseTimer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .hidden { display: none !important; }
+
+        .btn {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+        }
+
+        .btn:active { transform: scale(0.96); }
+        .btn-blue { background: var(--blue-primary); color: #000; box-shadow: 0 0 12px var(--blue-glow); }
+        .btn-red { background: var(--red-primary); color: #fff; box-shadow: 0 0 12px var(--red-glow); }
+        .btn-gold { background: var(--gold); color: #000; }
+        .btn-dark { background: #1e293b; color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-dark:hover { background: #2d3d57; }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px 12px;
+            background: #090e1a;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--blue-primary); }
+
+        .top-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-brand {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.2rem;
+            background: linear-gradient(90deg, var(--blue-primary), var(--gold), var(--red-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        #login-view {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top left, rgba(0, 168, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at bottom right, rgba(255, 59, 92, 0.15), transparent 40%),
+                        var(--bg-dark);
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 36px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+
+        .login-card h1 {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            margin-bottom: 6px;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .login-card p {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--text-muted); }
+
+        .container {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .team-config-card {
+            background: var(--bg-panel);
+            border-radius: 10px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .team-config-card.blue-side { border-top: 4px solid var(--blue-primary); }
+        .team-config-card.red-side { border-top: 4px solid var(--red-primary); }
+
+        .logo-preview-box {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            background: #090e1a;
+            border: 2px dashed var(--border-color);
+            margin: 12px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .logo-preview-box img { width: 100%; height: 100%; object-fit: contain; }
+
+        .overlay-stage {
+            background: linear-gradient(180deg, #0b1322 0%, #060911 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .overlay-header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .team-banner { display: flex; align-items: center; gap: 12px; }
+        .team-banner.red { flex-direction: row-reverse; text-align: right; }
+
+        .team-logo-overlay {
+            width: 54px;
+            height: 54px;
+            border-radius: 8px;
+            background: #080d17;
+            border: 2px solid var(--border-color);
+            object-fit: contain;
+            padding: 4px;
+        }
+
+        .team-banner.blue .team-logo-overlay { border-color: var(--blue-primary); box-shadow: 0 0 10px var(--blue-glow); }
+        .team-banner.red .team-logo-overlay { border-color: var(--red-primary); box-shadow: 0 0 10px var(--red-glow); }
+
+        .team-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .timer-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #090e1a;
+            padding: 8px 24px;
+            border-radius: 8px;
+            border: 2px solid var(--gold);
+            min-width: 130px;
+        }
+
+        .timer-display {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .timer-display.urgent {
+            color: var(--red-primary);
+            animation: pulseTimer 0.6s infinite;
+        }
+
+        .timer-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div id="login-view">
+        <div class="login-card">
+            <h1>MPL DRAFT</h1>
+            <p>Tournament Overlay & Control System</p>
+            <form id="login-form">
+                <!-- =================================================== -->
+                <!-- TANDA: GANTI USERNAME & PASSWORD LOGIN DI SINI       -->
+                <!-- =================================================== -->
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-user" value="fajrul" placeholder="Username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-pass" value="12345" placeholder="Password" required>
+                </div>
+                <!-- =================================================== -->
+                <button type="submit" class="btn btn-blue" style="width: 100%; margin-top: 8px; padding: 12px;">MASUK</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-shell" class="hidden">
+        <nav class="top-navbar">
+            <div class="nav-brand">MPL OVERLAY SYSTEM</div>
+            <div class="nav-links">
+                <button class="btn btn-dark" onclick="switchView('dashboard')">1. Dashboard Tim</button>
+                <button class="btn btn-blue" onclick="switchView('draft')">2. Draft Pick Overlay</button>
+                <button class="btn btn-gold" onclick="switchView('developer')">3. Mode Developer</button>
+                <button class="btn btn-red" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <!-- DASHVIEW -->
+        <section id="dashboard-view" class="container">
+            <h2 style="font-family: 'Orbitron', sans-serif; margin-bottom: 16px;">PENGATURAN PERTANDINGAN</h2>
+            <div class="dashboard-grid">
+                <div class="team-config-card blue-side">
+                    <h3 style="color: var(--blue-primary); font-family: 'Orbitron', sans-serif;">TIM BIRU</h3>
+                    <div class="logo-preview-box"><img id="preview-blue-logo" src="" alt="Logo"></div>
+                    <div class="form-group">
+                        <label>Nama Tim Biru</label>
+                        <input type="text" id="input-blue-name" value="ONIC ESPORTS" oninput="syncTeamData()">
+                    </div>
+                    <div class="form-group">
+                        <label>Logo Tim Biru (URL)</label>
+                        <input type="text" id="input-blue-logo-url" placeholder="https://..." oninput="updateLogoUrl('blue', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Upload File Logo Biru</label>
+                        <input type="file" accept="image/*" onchange="updateLogoFile('blue', this)">
+                    </div>
+                </div>
+
+                <div class="team-config-card red-side">
+                    <h3 style="color: var(--red-primary); font-family: 'Orbitron', sans-serif;">TIM MERAH</h3>
+                    <div class="logo-preview-box"><img id="preview-red-logo" src="" alt="Logo"></div>
+                    <div class="form-group">
+                        <label>Nama Tim Merah</label>
+                        <input type="text" id="input-red-name" value="RRQ HOSHI" oninput="syncTeamData()">
+                    </div>
+                    <div class="form-group">
+                        <label>Logo Tim Merah (URL)</label>
+                        <input type="text" id="input-red-logo-url" placeholder="https://..." oninput="updateLogoUrl('red', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Upload File Logo Merah</label>
+                        <input type="file" accept="image/*" onchange="updateLogoFile('red', this)">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DRAFT VIEW -->
+        <section id="draft-view" class="container hidden">
+            <div class="overlay-stage" id="overlay-stage">
+                <div class="overlay-header">
+                    <div class="team-banner blue">
+                        <img id="overlay-blue-logo" class="team-logo-overlay" src="" alt="Logo">
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--blue-primary); font-weight: 700;">BLUE SIDE</div>
+                            <div id="overlay-blue-name" class="team-title">ONIC ESPORTS</div>
+                        </div>
+                    </div>
+                    <div class="timer-center">
+                        <div id="timer-display" class="timer-display">30</div>
+                        <div class="timer-label">SECONDS</div>
+                    </div>
+                    <div class="team-banner red">
+                        <img id="overlay-red-logo" class="team-logo-overlay" src="" alt="Logo">
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--red-primary); font-weight: 700;">RED SIDE</div>
+                            <div id="overlay-red-name" class="team-title">RRQ HOSHI</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bans-container" style="display: flex; justify-content: space-between; margin-top: 15px;">
+                    <div class="ban-group" style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 0.75rem; color: var(--blue-primary); font-weight: bold;">BAN</span>
+                        <div class="ban-slots" id="blue-ban-slots" style="display: flex; gap: 6px;"></div>
+                    </div>
+                    <div class="ban-group" style="display: flex; align-items: center; gap: 8px;">
+                        <div class="ban-slots" id="red-ban-slots" style="display: flex; gap: 6px;"></div>
+                        <span style="font-size: 0.75rem; color: var(--red-primary); font-weight: bold;">BAN</span>
+                    </div>
+                </div>
+            </div>
+            <div class="draft-controls" style="margin-top: 20px;">
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 15px;">
+                    <button id="btn-timer" class="btn btn-gold" onclick="startOrResetTimer()">START TIMER (30s)</button>
+                    <button class="btn btn-dark" onclick="resetDraftBoard()">Reset Draft</button>
+                </div>
+                <div class="hero-grid" id="hero-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; max-height: 350px; overflow-y: auto; background: var(--bg-panel); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);"></div>
+            </div>
+        </section>
+
+        <!-- DEVELOPER MODE VIEW (UNTUK TAMBAH/HAPUS HERO) -->
+        <section id="developer-view" class="container hidden">
+            <h2 style="font-family: 'Orbitron', sans-serif; margin-bottom: 16px;">MODE DEVELOPER - KELOLA HERO</h2>
+            <div class="team-config-card" style="margin-bottom: 20px;">
+                <h3 style="font-family: 'Orbitron', sans-serif; margin-bottom: 12px; color: var(--gold);">Tambah Hero Baru</h3>
+                <div class="form-group">
+                    <label>Nama Hero</label>
+                    <input type="text" id="dev-hero-name" placeholder="Contoh: Gusion">
+                </div>
+                <div class="form-group">
+                    <label>Gambar Hero (Link URL Gambar)</label>
+                    <input type="text" id="dev-hero-url" placeholder="https://... (Biarkan kosong jika ingin upload file)">
+                </div>
+                <div class="form-group">
+                    <label>Atau Upload File Gambar dari HP</label>
+                    <input type="file" id="dev-hero-file" accept="image/*">
+                </div>
+                <button class="btn btn-blue" onclick="addNewHero()">TAMBAH KE DAFTAR HERO</button>
+            </div>
+
+            <div class="team-config-card">
+                <h3 style="font-family: 'Orbitron', sans-serif; margin-bottom: 12px;">Daftar Hero Tersedia</h3>
+                <div id="dev-hero-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; max-height: 300px; overflow-y: auto; padding: 10px; background: #090e1a; border-radius: 6px;"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function makeAvatarSVG(label, bg1, bg2) {
+            const initials = label.slice(0, 3).toUpperCase();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240">
+                <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
+                </linearGradient></defs>
+                <rect width="200" height="240" fill="url(#g)"/>
+                <circle cx="100" cy="95" r="48" fill="rgba(255,255,255,0.12)"/>
+                <text x="100" y="108" font-family="Arial" font-weight="900" font-size="34" fill="#fff" text-anchor="middle">${initials}</text>
+                <text x="100" y="185" font-family="Arial" font-weight="700" font-size="18" fill="rgba(255,255,255,0.85)" text-anchor="middle">${label.toUpperCase()}</text>
+            </svg>`;
+            return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+        }
+
+        const DEFAULT_BLUE_LOGO = makeAvatarSVG("BLUE", "#0066cc", "#00a8ff");
+        const DEFAULT_RED_LOGO = makeAvatarSVG("RED", "#990024", "#ff3b5c");
+
+        let teamConfig = JSON.parse(localStorage.getItem('mpl_teams')) || {
+            blueName: 'ONIC ESPORTS', blueLogo: DEFAULT_BLUE_LOGO,
+            redName: 'RRQ HOSHI', redLogo: DEFAULT_RED_LOGO
+        };
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+            if (user === 'fajrul' && pass === '12345') {
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('app-shell').classList.remove('hidden');
+                syncTeamData();
+                renderDraftBoard();
+                renderHeroGrid();
+                renderDevHeroList();
+            } else {
+                alert('Username atau Password salah!');
+            }
+        });
+
+        function logout() {
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+        }
+
+        function switchView(viewName) {
+            ['dashboard-view', 'draft-view', 'developer-view'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(`${viewName}-view`);
+            if(target) target.classList.remove('hidden');
+            if(viewName === 'developer') renderDevHeroList();
+        }
+
+        function syncTeamData() {
+            teamConfig.blueName = document.getElementById('input-blue-name').value || 'BLUE TEAM';
+            teamConfig.redName = document.getElementById('input-red-name').value || 'RED TEAM';
+            document.getElementById('overlay-blue-name').textContent = teamConfig.blueName;
+            document.getElementById('overlay-red-name').textContent = teamConfig.redName;
+            document.getElementById('overlay-blue-logo').src = teamConfig.blueLogo;
+            document.getElementById('overlay-red-logo').src = teamConfig.redLogo;
+            document.getElementById('preview-blue-logo').src = teamConfig.blueLogo;
+            document.getElementById('preview-red-logo').src = teamConfig.redLogo;
+            localStorage.setItem('mpl_teams', JSON.stringify(teamConfig));
+        }
+
+        function updateLogoUrl(side, url) {
+            if(!url) return;
+            if(side === 'blue') teamConfig.blueLogo = url;
+            else teamConfig.redLogo = url;
+            syncTeamData();
+        }
+
+        function updateLogoFile(side, input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if(side === 'blue') teamConfig.blueLogo = e.target.result;
+                    else teamConfig.redLogo = e.target.result;
+                    syncTeamData();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        const DEFAULT_HEROES = [
+            { id: 'h1', name: 'Fanny', img: makeAvatarSVG('Fanny', '#1d4ed8', '#38bdf8') },
+            { id: 'h2', name: 'Ling', img: makeAvatarSVG('Ling', '#0f766e', '#2dd4bf') },
+            { id: 'h3', name: 'Hayabusa', img: makeAvatarSVG('Hayabusa', '#312e81', '#818cf8') }
+        ];
+
+        let heroes = JSON.parse(localStorage.getItem('mpl_heroes')) || [...DEFAULT_HEROES];
+        let draftState = { blueBans: [null, null, null, null, null], redBans: [null, null, null, null, null] };
+
+        let timeLeft = 30;
+        let timerInterval = null;
+        let isTimerRunning = false;
+
+        function updateTimerUI() {
+            const display = document.getElementById('timer-display');
+            if(display) {
+                display.textContent = timeLeft < 10 ? `0${timeLeft}` : timeLeft;
+                if (timeLeft <= 5 && isTimerRunning) display.classList.add('urgent');
+                else display.classList.remove('urgent');
+            }
+        }
+
+        function startOrResetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 30;
+            isTimerRunning = true;
+            updateTimerUI();
+            const btn = document.getElementById('btn-timer');
+            if(btn) btn.textContent = 'RESET & START (30s)';
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateTimerUI();
+                } else {
+                    clearInterval(timerInterval);
+                    isTimerRunning = false;
+                    if(btn) btn.textContent = 'START TIMER (30s)';
+                }
+            }, 1000);
+        }
+
+        function selectHeroForDraft(hero) {
+            // Contoh otomatis isi ban slot pertama yang kosong
+            const emptyIdx = draftState.blueBans.findIndex(h => h === null);
+            if(emptyIdx !== -1) {
+                draftState.blueBans[emptyIdx] = hero;
+                renderDraftBoard();
+            }
+        }
+
+        function renderDraftBoard() {
+            const blueBanContainer = document.getElementById('blue-ban-slots');
+            if(blueBanContainer) {
+                blueBanContainer.innerHTML = '';
+                draftState.blueBans.forEach((hero, idx) => {
+                    const div = document.createElement('div');
+                    div.style.cssText = "width: 40px; height: 40px; background: #090e1a; border: 1px solid var(--blue-primary); border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 0.7rem;";
+                    div.innerHTML = hero ? `<img src="${hero.img}" style="width:100%;height:100%;object-fit:cover;">` : `#${idx+1}`;
+                    blueBanContainer.appendChild(div);
+                });
+            }
+        }
+
+        function renderHeroGrid() {
+            const grid = document.getElementById('hero-grid');
+            if(!grid) return;
+            grid.innerHTML = '';
+            heroes.forEach(hero => {
+                const card = document.createElement('div');
+                card.style.cssText = "background: #090e1a; border: 1px solid var(--border-color); border-radius: 6px; padding: 6px; text-align: center; cursor: pointer;";
+                card.onclick = () => selectHeroForDraft(hero);
+                card.innerHTML = `<img src="${hero.img}" style="width: 100%; height: 50px; object-fit: contain; border-radius: 4px;"><div style="font-size: 0.75rem; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${hero.name}</div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderDevHeroList() {
+            const list = document.getElementById('dev-hero-list');
+            if(!list) return;
+            list.innerHTML = '';
+            heroes.forEach((hero, index) => {
+                const item = document.createElement('div');
+                item.style.cssText = "display: flex; align-items: center; justify-content: space-between; background: #111927; padding: 6px; border-radius: 4px; border: 1px solid var(--border-color);";
+                item.innerHTML = `<div style="display: flex; align-items: center; gap: 6px;"><img src="${hero.img}" style="width:30px;height:30px;object-fit:cover;border-radius:3px;"><span style="font-size:0.8rem;">${hero.name}</span></div><button class="btn btn-red" style="padding: 2px 6px; font-size: 0.7rem;" onclick="deleteHero(${index})">Hapus</button>`;
+                list.appendChild(item);
+            });
+        }
+
+        function addNewHero() {
+            const name = document.getElementById('dev-hero-name').value.trim();
+            const url = document.getElementById('dev-hero-url').value.trim();
+            const fileInput = document.getElementById('dev-hero-file');
+
+            if(!name) {
+                alert('Nama hero wajib diisi!');
+                return;
+            }
+
+            if(fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    heroes.push({ id: 'h_' + Date.now(), name: name, img: e.target.result });
+                    saveAndRefreshHeroes();
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else if(url) {
+                heroes.push({ id: 'h_' + Date.now(), name: name, img: url });
+                saveAndRefreshHeroes();
+            } else {
+                // Buat otomatis pakai Avatar SVG jika gambar tidak diisi
+                const autoImg = makeAvatarSVG(name, '#3b82f6', '#1e1b4b');
+                heroes.push({ id: 'h_' + Date.now(), name: name, img: autoImg });
+                saveAndRefreshHeroes();
+            }
+        }
+
+        function deleteHero(index) {
+            heroes.splice(index, 1);
+            saveAndRefreshHeroes();
+        }
+
+        function saveAndRefreshHeroes() {
+            localStorage.setItem('mpl_heroes', JSON.stringify(heroes));
+            renderHeroGrid();
+            renderDevHeroList();
+            document.getElementById('dev-hero-name').value = '';
+            document.getElementById('dev-hero-url').value = '';
+            document.getElementById('dev-hero-file').value = '';
+            alert('Berhasil memperbarui daftar hero!');
+        }
+
+        function resetDraftBoard() {
+            draftState = { blueBans: [null, null, null, null, null], redBans: [null, null, null, null, null] };
+            renderDraftBoard();
+        }
+
+        window.onload = function() {
+            syncTeamData();
+            renderHeroGrid();
+            renderDraftBoard();
+        };
+    </script>
+</body>
+</html>
