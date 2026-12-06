@@ -461,7 +461,15 @@
             const grid = document.getElementById('hero-grid');
             if(!grid) return;
             grid.innerHTML = '';
-            heroes.forEach(hero => {
+
+            // Ambil kata kunci dari input search
+            const searchInput = document.getElementById('hero-search-input');
+            const keyword = searchInput ? searchInput.value.toLowerCase() : '';
+
+            // Filter daftar hero berdasarkan nama yang dicari
+            const filteredHeroes = heroes.filter(hero => hero.name.toLowerCase().includes(keyword));
+
+            filteredHeroes.forEach(hero => {
                 const used = isHeroAlreadyUsed(hero.id);
                 const card = document.createElement('div');
                 card.style.cssText = `background: #090e1a; border: 1px solid var(--border-color); border-radius: 6px; padding: 6px; text-align: center; ${used ? 'opacity: 0.35; filter: grayscale(100%); cursor: not-allowed;' : 'cursor: pointer; transition: transform 0.1s;'}`;
@@ -476,7 +484,7 @@
                 grid.appendChild(card);
             });
         }
-
+        
         function renderDevHeroList() {
             const list = document.getElementById('dev-hero-list');
             if(!list) return;
