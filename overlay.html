@@ -190,9 +190,10 @@
     <script>
         function updateOverlay() {
             const teams = JSON.parse(localStorage.getItem('mpl_teams')) || {
-                blueName: 'ONIC ESPORTS', blueLogo: '',
-                redName: 'RRQ HOSHI', redLogo: ''
+            blueName: 'ONIC ESPORTS', blueLogo: DEFAULT_BLUE_LOGO,
+            redName: 'RRQ HOSHI', redLogo: DEFAULT_RED_LOGO
             };
+            
             document.getElementById('overlay-blue-name').textContent = teams.blueName;
             document.getElementById('overlay-red-name').textContent = teams.redName;
             if(teams.blueLogo) document.getElementById('overlay-blue-logo').src = teams.blueLogo;
