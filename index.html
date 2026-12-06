@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPL Draft Pick - Admin Control Panel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+        :root {
+            --bg-main: #050811;
+            --bg-panel: #0b1326;
+            --blue-primary: #00a8ff;
+            --blue-glow: rgba(0, 168, 255, 0.4);
+            --red-primary: #ff3b5c;
+            --red-glow: rgba(255, 59, 92, 0.4);
+            --gold: #f5b942;
+            --text-main: #f0f4f8;
+            --text-muted: #8ca3c4;
+            --border-color: #1e293b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Rajdhani', sans-serif; background: var(--bg-main); color: var(--text-main); min-height: 100vh; padding-bottom: 40px; }
+
+        .hidden { display: none !important; }
+
+        /* Login Screen */
+        .login-container { display: flex; align-items: center; justify-content: center; height: 100vh; padding: 20px; }
+        .login-card { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 30px; width: 100%; max-width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .login-card h2 { font-family: 'Orbitron', sans-serif; margin-bottom: 20px; text-align: center; color: var(--gold); font-size: 1.4rem; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+        .form-group input { width: 100%; padding: 10px 14px; background: #050811; border: 1px solid var(--border-color); border-radius: 6px; color: #fff; font-size: 0.95rem; font-family: 'Rajdhani', sans-serif; }
+        .form-group input:focus { outline: none; border-color: var(--blue-primary); }
+
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 6px; font-family: 'Orbitron', sans-serif; font-weight: 800; cursor: pointer; text-transform: uppercase; transition: all 0.2s; font-size: 0.9rem; }
+        .btn-gold { background: var(--gold); color: #050811; }
+        .btn-blue { background: var(--blue-primary); color: #fff; }
+        .btn-red { background: var(--red-primary); color: #fff; }
+        .btn-dark { background: #1e293b; color: var(--text-main); }
+        .btn:active { transform: scale(0.98); }
+
+        /* Navbar */
+        .top-navbar { background: var(--bg-panel); border-bottom: 1px solid var(--border-color); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 100; }
+        .nav-brand { font-family: 'Orbitron', sans-serif; font-weight: 900; color: var(--gold); font-size: 1.1rem; }
+        .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+        .nav-links button { padding: 6px 12px; font-size: 0.75rem; width: auto; }
+
+        .container { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
+
+        /* Dashboard Grid */
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media(max-width: 768px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+        .team-config-card { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; }
+        .team-config-card.blue-side { border-top: 4px solid var(--blue-primary); }
+        .team-config-card.red-side { border-top: 4px solid var(--red-primary); }
+        
+        .logo-preview-box { width: 70px; height: 70px; background: #050811; border: 1px solid var(--border-color); border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; overflow: hidden; }
+        .logo-preview-box img { width: 100%; height: 100%; object-fit: contain; }
+
+        /* Draft Stage Control */
+        .overlay-stage { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 10px; padding: 16px; }
+        .overlay-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .team-banner { display: flex; align-items: center; gap: 10px; flex: 1; background: #050811; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); }
+        .team-banner.red { flex-direction: row-reverse; text-align: right; }
+        .team-logo-overlay { width: 40px; height: 40px; border-radius: 4px; object-fit: contain; }
+        .team-title { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; font-weight: 800; }
+
+        .timer-center { background: #050811; border: 2px solid var(--gold); border-radius: 6px; padding: 4px 14px; text-align: center; min-width: 70px; }
+        .timer-display { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 900; color: var(--gold); }
+        .timer-label { font-size: 0.55rem; color: var(--text-muted); font-weight: bold; }
+        @keyframes pulseTimer { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+        .timer-display.urgent { color: var(--red-primary); animation: pulseTimer 0.6s infinite; }
+
+        .draft-slot { cursor: pointer; transition: transform 0.1s; }
+        .draft-slot:active { transform: scale(0.95); }
+        .draft-slot.active-selected { box-shadow: 0 0 10px var(--gold); }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN VIEW -->
+    <section id="login-view" class="login-container">
+        <div class="login-card">
+            <h2>MPL ADMIN LOGIN</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-user" placeholder="Masukkan username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-pass" placeholder="Masukkan password" required>
+                </div>
+                <button type="submit" class="btn btn-gold">MASUK DASHBOARD</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- APP SHELL -->
+    <div id="app-shell" class="hidden">
+        <nav class="top-navbar">
+            <div class="nav-brand">MPL OVERLAY SYSTEM</div>
+            <div class="nav-links">
+                <button class="btn btn-dark" onclick="switchView('dashboard')">1. Tim</button>
+                <button class="btn btn-blue" onclick="switchView('draft')">2. Draft</button>
+                <button class="btn btn-gold" onclick="switchView('developer')">3. Developer</button>
+                <button class="btn btn-red" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <!-- DASHVIEW -->
+        <section id="dashboard-view" class="container">
+            <h2 style="font-family: 'Orbitron', sans-serif; margin-bottom: 16px; font-size: 1.2rem;">PENGATURAN TIM</h2>
+            <div class="dashboard-grid">
+                <div class="team-config-card blue-side">
+                    <h3 style="color: var(--blue-primary); font-family: 'Orbitron', sans-serif; margin-bottom: 10px;">TIM BIRU</h3>
+                    <div class="logo-preview-box"><img id="preview-blue-logo" src="" alt="Logo"></div>
+                    <div class="form-group">
+                        <label>Nama Tim Biru</label>
+                        <input type="text" id="input-blue-name" value="ONIC ESPORTS" oninput="syncTeamData()">
+                    </div>
+                    <div class="form-group">
+                        <label>Logo Tim Biru (URL)</label>
+                        <input type="text" id="input-blue-logo-url" placeholder="https://..." oninput="updateLogoUrl('blue', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Upload File Logo Biru</label>
+                        <input type="file" accept="image/*" onchange="updateLogoFile('blue', this)">
+                    </div>
+                </div>
+
+                <div class="team-config-card red-side">
+                    <h3 style="color: var(--red-primary); font-family: 'Orbitron', sans-serif; margin-bottom: 10px;">TIM MERAH</h3>
+                    <div class="logo-preview-box"><img id="preview-red-logo" src="" alt="Logo"></div>
+                    <div class="form-group">
+                        <label>Nama Tim Merah</label>
+                        <input type="text" id="input-red-name" value="RRQ HOSHI" oninput="syncTeamData()">
+                    </div>
+                    <div class="form-group">
+                        <label>Logo Tim Merah (URL)</label>
+                        <input type="text" id="input-red-logo-url" placeholder="https://..." oninput="updateLogoUrl('red', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Upload File Logo Merah</label>
+                        <input type="file" accept="image/*" onchange="updateLogoFile('red', this)">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DRAFT VIEW -->
+        <section id="draft-view" class="container hidden">
+            <div class="overlay-stage" id="overlay-stage">
+                <div class="overlay-header">
+                    <div class="team-banner blue">
+                        <img id="overlay-blue-logo" class="team-logo-overlay" src="" alt="Logo">
+                        <div>
+                            <div style="font-size: 0.65rem; color: var(--blue-primary); font-weight: 700;">BLUE</div>
+                            <div id="overlay-blue-name" class="team-title">ONIC ESPORTS</div>
+                        </div>
+                    </div>
+                    <div class="timer-center">
+                        <div id="timer-display" class="timer-display">30</div>
+                        <div class="timer-label">SEC</div>
+                    </div>
+                    <div class="team-banner red">
+                        <img id="overlay-red-logo" class="team-logo-overlay" src="" alt="Logo">
+                        <div>
+                            <div style="font-size: 0.65rem; color: var(--red-primary); font-weight: 700;">RED</div>
+                            <div id="overlay-red-name" class="team-title">RRQ HOSHI</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-top: 12px; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
+                    <div style="display: flex; flex-direction: column; gap: 6px;">
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <span style="font-size: 0.65rem; color: var(--blue-primary); font-weight: bold; width: 30px;">BAN</span>
+                            <div id="blue-ban-slots" style="display: flex; gap: 3px;"></div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <span style="font-size: 0.65rem; color: var(--blue-primary); font-weight: bold; width: 30px;">PICK</span>
+                            <div id="blue-pick-slots" style="display: flex; gap: 3px;"></div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end;">
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <div id="red-ban-slots" style="display: flex; gap: 3px;"></div>
+                            <span style="font-size: 0.65rem; color: var(--red-primary); font-weight: bold; width: 30px; text-align: right;">BAN</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <div id="red-pick-slots" style="display: flex; gap: 3px;"></div>
+                            <span style="font-size: 0.65rem; color: var(--red-primary); font-weight: bold; width: 30px; text-align: right;">PICK</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="draft-controls" style="margin-top: 15px;">
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px;">
+                    <button id="btn-timer" class="btn btn-gold" onclick="startOrResetTimer()" style="width: auto; padding: 10px 14px; font-size: 0.8rem;">TIMER (30s)</button>
+                    <button class="btn btn-dark" onclick="resetDraftBoard()" style="width: auto; padding: 10px 14px; font-size: 0.8rem;">Reset</button>
+                    <div id="active-slot-indicator" style="background: var(--bg-panel); padding: 8px 12px; border-radius: 6px; border-left: 4px solid var(--gold); font-weight: bold; font-size: 0.75rem; flex: 1;">
+                        Target: Klik slot di atas!
+                    </div>
+                </div>
+
+                <!-- Kotak Pencarian Hero -->
+                <div style="margin-bottom: 10px;">
+                    <input type="text" id="hero-search-input" placeholder="🔍 Cari nama hero..." oninput="renderHeroGrid()">
+                </div>
+
+                <div class="hero-grid" id="hero-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; max-height: 300px; overflow-y: auto; background: var(--bg-panel); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);"></div>
+            </div>
+        </section>
+
+        <!-- DEVELOPER VIEW -->
+        <section id="developer-view" class="container hidden">
+            <h2 style="font-family: 'Orbitron', sans-serif; margin-bottom: 16px; font-size: 1.2rem;">KELOLA HERO</h2>
+            <div class="team-config-card" style="margin-bottom: 15px;">
+                <h3 style="font-family: 'Orbitron', sans-serif; margin-bottom: 10px; color: var(--gold); font-size: 1rem;">Tambah Hero</h3>
+                <div class="form-group">
+                    <label>Nama Hero</label>
+                    <input type="text" id="dev-hero-name" placeholder="Contoh: Gusion">
+                </div>
+                <div class="form-group">
+                    <label>URL Gambar (Opsional)</label>
+                    <input type="text" id="dev-hero-url" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>Atau Upload File Gambar</label>
+                    <input type="file" id="dev-hero-file" accept="image/*">
+                </div>
+                <button class="btn btn-blue" onclick="addNewHero()">TAMBAH HERO</button>
+            </div>
+
+            <div class="team-config-card">
+                <h3 style="font-family: 'Orbitron', sans-serif; margin-bottom: 10px; font-size: 1rem;">Daftar Hero</h3>
+                <div id="dev-hero-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-height: 250px; overflow-y: auto; padding: 8px; background: #050811; border-radius: 6px;"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function makeAvatarSVG(label, bg1, bg2) {
+            const initials = label.slice(0, 3).toUpperCase();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240">
+                <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
+                </linearGradient></defs>
+                <rect width="200" height="240" fill="url(#g)"/>
+                <circle cx="100" cy="95" r="48" fill="rgba(255,255,255,0.12)"/>
+                <text x="100" y="108" font-family="Arial" font-weight="900" font-size="34" fill="#fff" text-anchor="middle">${initials}</text>
+                <text x="100" y="185" font-family="Arial" font-weight="700" font-size="18" fill="rgba(255,255,255,0.85)" text-anchor="middle">${label.toUpperCase()}</text>
+            </svg>`;
+            return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+        }
+
+        const DEFAULT_BLUE_LOGO = makeAvatarSVG("BLUE", "#0066cc", "#00a8ff");
+        const DEFAULT_RED_LOGO = makeAvatarSVG("RED", "#990024", "#ff3b5c");
+
+        let teamConfig = JSON.parse(localStorage.getItem('mpl_teams')) || {
+            blueName: 'ONIC ESPORTS', blueLogo: DEFAULT_BLUE_LOGO,
+            redName: 'RRQ HOSHI', redLogo: DEFAULT_RED_LOGO
+        };
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (document.getElementById('login-user').value.trim() === 'fajrul' && document.getElementById('login-pass').value.trim() === '12345') {
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('app-shell').classList.remove('hidden');
+                syncTeamData();
+                renderDraftBoard();
+                renderHeroGrid();
+                renderDevHeroList();
+            } else { alert('Username/Password salah!'); }
+        });
+
+        function logout() {
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+        }
+
+        function switchView(name) {
+            ['dashboard-view', 'draft-view', 'developer-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById(`${name}-view`).classList.remove('hidden');
+            if(name === 'developer') renderDevHeroList();
+        }
+
+        function syncTeamData() {
+            teamConfig.blueName = document.getElementById('input-blue-name').value || 'BLUE TEAM';
+            teamConfig.redName = document.getElementById('input-red-name').value || 'RED TEAM';
+            document.getElementById('overlay-blue-name').textContent = teamConfig.blueName;
+            document.getElementById('overlay-red-name').textContent = teamConfig.redName;
+            document.getElementById('overlay-blue-logo').src = teamConfig.blueLogo;
+            document.getElementById('overlay-red-logo').src = teamConfig.redLogo;
+            document.getElementById('preview-blue-logo').src = teamConfig.blueLogo;
+            document.getElementById('preview-red-logo').src = teamConfig.redLogo;
+            localStorage.setItem('mpl_teams', JSON.stringify(teamConfig));
+        }
+
+        function updateLogoUrl(side, url) {
+            if(!url) return;
+            if(side === 'blue') teamConfig.blueLogo = url; else teamConfig.redLogo = url;
+            syncTeamData();
+        }
+
+        function updateLogoFile(side, input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if(side === 'blue') teamConfig.blueLogo = e.target.result; else teamConfig.redLogo = e.target.result;
+                    syncTeamData();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        const DEFAULT_HEROES = [
+            { id: 'h1', name: 'Fanny', img: makeAvatarSVG('Fanny', '#1d4ed8', '#38bdf8') },
+            { id: 'h2', name: 'Ling', img: makeAvatarSVG('Ling', '#0f766e', '#2dd4bf') },
+            { id: 'h3', name: 'Hayabusa', img: makeAvatarSVG('Hayabusa', '#312e81', '#818cf8') },
+            { id: 'h4', name: 'Joy', img: makeAvatarSVG('Joy', '#b45309', '#fbbf24') },
+            { id: 'h5', name: 'Nolan', img: makeAvatarSVG('Nolan', '#4338ca', '#60a5fa') },
+            { id: 'h6', name: 'Suyou', img: makeAvatarSVG('Suyou', '#991b1b', '#f87171') }
+        ];
+
+        let heroes = JSON.parse(localStorage.getItem('mpl_heroes')) || [...DEFAULT_HEROES];
+        let draftState = JSON.parse(localStorage.getItem('mpl_draft_state')) || { 
+            blueBans: [null, null, null, null, null], redBans: [null, null, null, null, null],
+            bluePicks: [null, null, null, null, null], redPicks: [null, null, null, null, null]
+        };
+
+        let selectedSlotTarget = { type: 'blueBans', index: 0 };
+        let timeLeft = 30, timerInterval = null, isTimerRunning = false;
+
+        function updateTimerUI() {
+            const display = document.getElementById('timer-display');
+            if(display) {
+                display.textContent = timeLeft < 10 ? `0${timeLeft}` : timeLeft;
+                if (timeLeft <= 5 && isTimerRunning) display.classList.add('urgent');
+                else display.classList.remove('urgent');
+            }
+            localStorage.setItem('mpl_timer_val', timeLeft);
+            localStorage.setItem('mpl_timer_urgent', (timeLeft <= 5 && isTimerRunning));
+        }
+
+        function startOrResetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 30; isTimerRunning = true;
+            updateTimerUI();
+            const btn = document.getElementById('btn-timer');
+            if(btn) btn.textContent = 'RESET (30s)';
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) { timeLeft--; updateTimerUI(); }
+                else { clearInterval(timerInterval); isTimerRunning = false; if(btn) btn.textContent = 'TIMER (30s)'; }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            updateTimerUI();
+        }
+
+        function isHeroAlreadyUsed(heroId) {
+            return draftState.blueBans.some(h => h && h.id === heroId) ||
+                   draftState.redBans.some(h => h && h.id === heroId) ||
+                   draftState.bluePicks.some(h => h && h.id === heroId) ||
+                   draftState.redPicks.some(h => h && h.id === heroId);
+        }
+
+        function setSlotTarget(type, index) {
+            selectedSlotTarget = { type, index };
+            updateStatusIndicator();
+            renderDraftBoard();
+        }
+
+        function updateStatusIndicator() {
+            const indicator = document.getElementById('active-slot-indicator');
+            if(!indicator) return;
+            const t = selectedSlotTarget.type, idx = selectedSlotTarget.index + 1;
+            let typeName = t === 'blueBans' ? `Ban Biru #${idx}` : t === 'redBans' ? `Ban Merah #${idx}` : t === 'bluePicks' ? `Pick Biru #${idx}` : `Pick Merah #${idx}`;
+            indicator.textContent = `Target: ${typeName}`;
+        }
+
+        function selectHeroForDraft(hero) {
+            if (isHeroAlreadyUsed(hero.id)) return;
+            draftState[selectedSlotTarget.type][selectedSlotTarget.index] = hero;
+            localStorage.setItem('mpl_draft_state', JSON.stringify(draftState));
+            renderDraftBoard();
+            renderHeroGrid();
+            startOrResetTimer();
+        }
+
+        function clearSlot(type, index, event) {
+            event.stopPropagation();
+            draftState[type][index] = null;
+            localStorage.setItem('mpl_draft_state', JSON.stringify(draftState));
+            renderDraftBoard();
+            renderHeroGrid();
+      }
+
+        function renderDraftBoard() {
+            const renderSlotsContainer = (containerId, typeName, borderColor) => {
+                const container = document.getElementById(containerId);
+                if(!container) return;
+                container.innerHTML = '';
+                const isPick = typeName.includes('Picks');
+                const size = isPick ? '45px' : '32px';
+
+                draftState[typeName].forEach((hero, idx) => {
+                    const isSelected = (selectedSlotTarget.type === typeName && selectedSlotTarget.index === idx);
+                    const div = document.createElement('div');
+                    div.className = `draft-slot ${isSelected ? 'active-selected' : ''}`;
+                    div.style.cssText = `width: ${size}; height: ${size}; background: #050811; border: ${isSelected ? '2px solid var(--gold)' : `1px solid ${borderColor}`}; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 0.6rem; font-weight: bold; color: var(--text-muted); position: relative;`;
+                    div.onclick = () => setSlotTarget(typeName, idx);
+
+                    if (hero) {
+                        div.innerHTML = `<img src="${hero.img}" style="width:100%;height:100%;object-fit:cover;" title="Hapus" onclick="clearSlot('${typeName}', ${idx}, event)">`;
+                    } else {
+                        div.innerHTML = isPick ? `P${idx+1}` : `#${idx+1}`;
+                    }
+                    container.appendChild(div);
+                });
+            };
+
+            renderSlotsContainer('blue-ban-slots', 'blueBans', 'var(--blue-primary)');
+            renderSlotsContainer('blue-pick-slots', 'bluePicks', 'var(--blue-primary)');
+            renderSlotsContainer('red-ban-slots', 'redBans', 'var(--red-primary)');
+            renderSlotsContainer('red-pick-slots', 'redPicks', 'var(--red-primary)');
+            localStorage.setItem('mpl_draft_state', JSON.stringify(draftState));
+        }
+
+        function renderHeroGrid() {
+            const grid = document.getElementById('hero-grid');
+            if(!grid) return;
+            grid.innerHTML = '';
+            const keyword = document.getElementById('hero-search-input') ? document.getElementById('hero-search-input').value.toLowerCase() : '';
+            const filteredHeroes = heroes.filter(hero => hero.name.toLowerCase().includes(keyword));
+
+            filteredHeroes.forEach(hero => {
+                const used = isHeroAlreadyUsed(hero.id);
+                const card = document.createElement('div');
+                card.style.cssText = `background: #050811; border: 1px solid var(--border-color); border-radius: 4px; padding: 4px; text-align: center; ${used ? 'opacity: 0.3; filter: grayscale(100%); cursor: not-allowed;' : 'cursor: pointer;'}`;
+                if (!used) card.onclick = () => selectHeroForDraft(hero);
+                card.innerHTML = `<img src="${hero.img}" style="width: 100%; height: 40px; object-fit: contain; border-radius: 3px;"><div style="font-size: 0.65rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${hero.name}</div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderDevHeroList() {
+            const list = document.getElementById('dev-hero-list');
+            if(!list) return;
+            list.innerHTML = '';
+            heroes.forEach((hero, index) => {
+                const item = document.createElement('div');
+                item.style.cssText = "display: flex; align-items: center; justify-content: space-between; background: #0b1326; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border-color);";
+                item.innerHTML = `<div style="display: flex; align-items: center; gap: 4px;"><img src="${hero.img}" style="width:24px;height:24px;object-fit:cover;border-radius:2px;"><span style="font-size:0.75rem;">${hero.name}</span></div><button class="btn btn-red" style="padding: 2px 4px; font-size: 0.6rem; width: auto;" onclick="deleteHero(${index})">Hapus</button>`;
+                list.appendChild(item);
+            });
+        }
+
+        function addNewHero() {
+            const name = document.getElementById('dev-hero-name').value.trim();
+            const url = document.getElementById('dev-hero-url').value.trim();
+            const fileInput = document.getElementById('dev-hero-file');
+            if(!name) { alert('Nama hero wajib diisi!'); return; }
+            
+            if(fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    heroes.push({ id: 'h_' + Date.now(), name, img: e.target.result });
+                    saveAndRefreshHeroes();
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                heroes.push({ id: 'h_' + Date.now(), name, img: url || makeAvatarSVG(name, '#3b82f6', '#1e1b4b') });
+                saveAndRefreshHeroes();
+            }
+        }
+
+        function deleteHero(index) {
+            heroes.splice(index, 1);
+            saveAndRefreshHeroes();
+        }
+
+        function saveAndRefreshHeroes() {
+            localStorage.setItem('mpl_heroes', JSON.stringify(heroes));
+            renderHeroGrid();
+            renderDevHeroList();
+            document.getElementById('dev-hero-name').value = '';
+            document.getElementById('dev-hero-url').value = '';
+            document.getElementById('dev-hero-file').value = '';
+        }
+
+        function resetDraftBoard() {
+            draftState = { blueBans: [null,null,null,null,null], redBans: [null,null,null,null,null], bluePicks: [null,null,null,null,null], redPicks: [null,null,null,null,null] };
+            selectedSlotTarget = { type: 'blueBans', index: 0 };
+            stopTimer(); timeLeft = 30; updateTimerUI();
+            const btn = document.getElementById('btn-timer'); if(btn) btn.textContent = 'TIMER (30s)';
+            renderDraftBoard(); renderHeroGrid(); updateStatusIndicator();
+        }
+
+        window.onload = function() {
+            syncTeamData();
+            renderHeroGrid();
+            renderDraftBoard();
+            updateStatusIndicator();
+        };
+    </script>
+</body>
+</html>
