@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPL Overlay View</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+        :root {
+            --blue-primary: #00a8ff;
+            --blue-glow: rgba(0, 168, 255, 0.6);
+            --red-primary: #ff3b5c;
+            --red-glow: rgba(255, 59, 92, 0.6);
+            --gold: #f5b942;
+            --text-main: #f0f4f8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Rajdhani', sans-serif; background: transparent; color: var(--text-main); overflow: hidden; }
+
+        @keyframes pulseTimer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .overlay-stage {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: 20px 40px;
+            background: transparent;
+        }
+
+        .overlay-header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .team-banner { display: flex; align-items: center; gap: 14px; }
+        .team-banner.red { flex-direction: row-reverse; text-align: right; }
+
+        .team-logo-overlay {
+            width: 65px;
+            height: 65px;
+            border-radius: 10px;
+            background: rgba(8, 13, 23, 0.85);
+            border: 2px solid #233148;
+            object-fit: contain;
+            padding: 4px;
+        }
+
+        .team-banner.blue .team-logo-overlay { border-color: var(--blue-primary); box-shadow: 0 0 15px var(--blue-glow); }
+        .team-banner.red .team-logo-overlay { border-color: var(--red-primary); box-shadow: 0 0 15px var(--red-glow); }
+
+        .team-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+        }
+
+        .timer-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(9, 14, 26, 0.9);
+            padding: 6px 28px;
+            border-radius: 10px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 20px rgba(245, 185, 66, 0.4);
+        }
+
+        .timer-display {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .timer-display.urgent {
+            color: var(--red-primary);
+            animation: pulseTimer 0.6s infinite;
+        }
+
+        .draft-container {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1200px;
+            margin: 15px auto 0 auto;
+            align-items: flex-start;
+        }
+
+        .team-draft-side {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .team-draft-side.red { align-items: flex-end; }
+
+        .slot-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slot-box {
+            background: rgba(9, 14, 26, 0.85);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .slot-ban { width: 45px; height: 45px; font-size: 0.75rem; }
+        .slot-pick { width: 65px; height: 65px; font-size: 0.85rem; }
+
+        .slot-ban.blue { border: 2px solid var(--blue-primary); color: var(--blue-primary); }
+        .slot-ban.red { border: 2px solid var(--red-primary); color: var(--red-primary); }
+        .slot-pick.blue { border: 3px solid var(--blue-primary); color: var(--blue-primary); box-shadow: 0 0 12px var(--blue-glow); }
+        .slot-pick.red { border: 3px solid var(--red-primary); color: var(--red-primary); box-shadow: 0 0 12px var(--red-glow); }
+
+        .slot-box img { width: 100%; height: 100%; object-fit: cover; }
+        .label-side { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; font-weight: bold; width: 45px; text-align: center; text-shadow: 0 2px 4px rgba(0,0,0,0.9); }
+    </style>
+</head>
+<body>
+    <div class="overlay-stage">
+        <div class="overlay-header">
+            <div class="team-banner blue">
+                <img id="overlay-blue-logo" class="team-logo-overlay" src="" alt="Logo">
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--blue-primary); font-weight: 800;">BLUE SIDE</div>
+                    <div id="overlay-blue-name" class="team-title">ONIC ESPORTS</div>
+                </div>
+            </div>
+            <div class="timer-center">
+                <div id="timer-display" class="timer-display">30</div>
+            </div>
+            <div class="team-banner red">
+                <img id="overlay-red-logo" class="team-logo-overlay" src="" alt="Logo">
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--red-primary); font-weight: 800;">RED SIDE</div>
+                    <div id="overlay-red-name" class="team-title">RRQ HOSHI</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="draft-container">
+            <div class="team-draft-side blue">
+                <div class="slot-row">
+                    <span class="label-side" style="color: var(--blue-primary);">BAN</span>
+                    <div id="overlay-blue-bans" style="display: flex; gap: 6px;"></div>
+                </div>
+                <div class="slot-row">
+                    <span class="label-side" style="color: var(--blue-primary);">PICK</span>
+                    <div id="overlay-blue-picks" style="display: flex; gap: 6px;"></div>
+                </div>
+            </div>
+
+            <div class="team-draft-side red">
+                <div class="slot-row">
+                    <div id="overlay-red-bans" style="display: flex; gap: 6px;"></div>
+                    <span class="label-side" style="color: var(--red-primary);">BAN</span>
+                </div>
+                <div class="slot-row">
+                    <div id="overlay-red-picks" style="display: flex; gap: 6px;"></div>
+                    <span class="label-side" style="color: var(--red-primary);">PICK</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateOverlay() {
+            const teams = JSON.parse(localStorage.getItem('mpl_teams')) || {
+                blueName: 'ONIC ESPORTS', blueLogo: '',
+                redName: 'RRQ HOSHI', redLogo: ''
+            };
+            document.getElementById('overlay-blue-name').textContent = teams.blueName;
+            document.getElementById('overlay-red-name').textContent = teams.redName;
+            if(teams.blueLogo) document.getElementById('overlay-blue-logo').src = teams.blueLogo;
+            if(teams.redLogo) document.getElementById('overlay-red-logo').src = teams.redLogo;
+
+            const state = JSON.parse(localStorage.getItem('mpl_draft_state')) || {
+                blueBans: [null,null,null,null,null], redBans: [null,null,null,null,null],
+                bluePicks: [null,null,null,null,null], redPicks: [null,null,null,null,null]
+            };
+
+            const renderSlots = (containerId, items, sideClass, type) => {
+                const el = document.getElementById(containerId);
+                if(!el) return;
+                el.innerHTML = '';
+                items.forEach((hero, idx) => {
+                    const div = document.createElement('div');
+                    div.className = `slot-box slot-${type} ${sideClass}`;
+                    if(hero && hero.img) {
+                        div.innerHTML = `<img src="${hero.img}">`;
+                    } else {
+                        div.innerHTML = type === 'ban' ? `#${idx+1}` : `P${idx+1}`;
+                    }
+                    el.appendChild(div);
+                });
+            };
+
+            renderSlots('overlay-blue-bans', state.blueBans, 'blue', 'ban');
+            renderSlots('overlay-blue-picks', state.bluePicks, 'blue', 'pick');
+            renderSlots('overlay-red-bans', state.redBans, 'red', 'ban');
+            renderSlots('overlay-red-picks', state.redPicks, 'red', 'pick');
+
+            const timerVal = localStorage.getItem('mpl_timer_val') || 30;
+            const isUrgent = localStorage.getItem('mpl_timer_urgent') === 'true';
+            const timerDisplay = document.getElementById('timer-display');
+            if(timerDisplay) {
+                timerDisplay.textContent = timerVal < 10 ? `0${timerVal}` : timerVal;
+                if(isUrgent) timerDisplay.classList.add('urgent');
+                else timerDisplay.classList.remove('urgent');
+            }
+        }
+
+        setInterval(updateOverlay, 250);
+        window.onload = updateOverlay;
+    </script>
+</body>
+  </html>
+  
