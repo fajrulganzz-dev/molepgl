@@ -1,0 +1,27 @@
+{
+  "teams": {
+    "blueName": "ONIC ESPORTS",
+    "blueLogo": "",
+    "redName": "RRQ HOSHI",
+    "redLogo": ""
+  },
+  "timer": {
+    "value": 30,
+    "urgent": false
+  },
+  "draftState": {
+    "blueBans": [null, null, null, null, null],
+    "redBans": [null, null, null, null, null],
+    "bluePicks": [null, null, null, null, null],
+    "redPicks": [null, null, null, null, null]
+  },
+  "heroes": [
+    { "id": "h1", "name": "Fanny", "img": "" },
+    { "id": "h2", "name": "Ling", "img": "" },
+    { "id": "h3", "name": "Hayabusa", "img": "" },
+    { "id": "h4", "name": "Joy", "img": "" },
+    { "id": "h5", "name": "Nolan", "img": "" },
+    { "id": "h6", "name": "Suyou", "img": "" }
+  ]
+}
+
