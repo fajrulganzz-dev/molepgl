@@ -88,26 +88,46 @@
         </div>
     </div>
     <script>
-        function updateOverlay() {
-            const teams = JSON.parse(localStorage.getItem('mpl_teams')) || { blueName: 'ONIC ESPORTS', blueLogo: '', redName: 'RRQ HOSHI', redLogo: '' };
-            document.getElementById('overlay-blue-name').textContent = teams.blueName;
-            document.getElementById('overlay-red-name').textContent = teams.redName;
-            if(teams.blueLogo) document.getElementById('overlay-blue-logo').src = teams.blueLogo;
-            if(teams.redLogo) document.getElementById('overlay-red-logo').src = teams.redLogo;
+        let baseJsonData = null;
 
-            const state = JSON.parse(localStorage.getItem('mpl_draft_state')) || {
+        async function loadJsonTemplate() {
+            try {
+                const res = await fetch('./draft-data.json?t=' + Date.now());
+                if (res.ok) {
+                    baseJsonData = await res.json();
+                }
+            } catch (err) {
+                console.error('Gagal memuat draft-data.json:', err);
+            }
+        }
+
+        function updateOverlay() {
+            const fallbackTeams = (baseJsonData && baseJsonData.teams) || {
+                blueName: 'ONIC ESPORTS', blueLogo: '',
+                redName: 'RRQ HOSHI', redLogo: ''
+            };
+            const fallbackState = (baseJsonData && baseJsonData.draftState) || {
                 blueBans: [null,null,null,null,null], redBans: [null,null,null,null,null],
                 bluePicks: [null,null,null,null,null], redPicks: [null,null,null,null,null]
             };
+            const fallbackTimer = (baseJsonData && baseJsonData.timer && baseJsonData.timer.value) || 30;
+
+            const teams = JSON.parse(localStorage.getItem('mpl_teams')) || fallbackTeams;
+            document.getElementById('overlay-blue-name').textContent = teams.blueName;
+            document.getElementById('overlay-red-name').textContent = teams.redName;
+            if (teams.blueLogo) document.getElementById('overlay-blue-logo').src = teams.blueLogo;
+            if (teams.redLogo) document.getElementById('overlay-red-logo').src = teams.redLogo;
+
+            const state = JSON.parse(localStorage.getItem('mpl_draft_state')) || fallbackState;
 
             const renderSlots = (containerId, items, sideClass, type) => {
-                const el = document.getElementById(keyword = containerId);
-                if(!el) return;
+                const el = document.getElementById(containerId);
+                if (!el) return;
                 el.innerHTML = '';
                 items.forEach((hero, idx) => {
                     const div = document.createElement('div');
                     div.className = `slot-box slot-${type} ${sideClass}`;
-                    if(hero && hero.img) {
+                    if (hero && hero.img) {
                         div.innerHTML = `<img src="${hero.img}">`;
                     } else {
                         div.innerHTML = type === 'ban' ? `#${idx+1}` : `P${idx+1}`;
@@ -121,18 +141,22 @@
             renderSlots('overlay-red-bans', state.redBans, 'red', 'ban');
             renderSlots('overlay-red-picks', state.redPicks, 'red', 'pick');
 
-            const timerVal = localStorage.getItem('mpl_timer_val') || 30;
+            const timerVal = localStorage.getItem('mpl_timer_val') || fallbackTimer;
             const isUrgent = localStorage.getItem('mpl_timer_urgent') === 'true';
             const timerDisplay = document.getElementById('timer-display');
-            if(timerDisplay) {
-                timerDisplay.textContent = timerVal < 10 ? `0${timerVal}` : timerVal;
-                if(isUrgent) timerDisplay.classList.add('urgent');
+            if (timerDisplay) {
+                timerDisplay.textContent = Number(timerVal) < 10 ? `0${Number(timerVal)}` : timerVal;
+                if (isUrgent) timerDisplay.classList.add('urgent');
                 else timerDisplay.classList.remove('urgent');
             }
         }
-        setInterval(updateOverlay, 150);
-        window.onload = updateOverlay;
+
+        window.onload = async function() {
+            await loadJsonTemplate();
+            updateOverlay();
+            setInterval(updateOverlay, 250)
+        };
     </script>
 </body>
 </html>
-                                                                                                           
+
