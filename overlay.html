@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPL Draft Overlay</title>
+    <style>
+        :root {
+            --blue-primary: #00a8ff;
+            --blue-dark: #061830;
+            --red-primary: #ff3b5c;
+            --red-dark: #2c0812;
+            --gold: #f5b942;
+            --text-light: #ffffff;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(255, 255, 255, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: transparent !important;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            color: var(--text-light);
+            overflow: hidden;
+        }
+
+        .overlay-wrapper {
+            width: 100%;
+            padding: 16px 24px;
+            background: transparent;
+        }
+
+        .draft-board {
+            max-width: 1380px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 14px;
+            align-items: center;
+            background: rgba(6, 11, 23, 0.88);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 12px 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+        }
+
+        .team-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .team-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+
+        .team-panel.blue .team-header {
+            background: linear-gradient(90deg, rgba(0, 168, 255, 0.25), rgba(6, 24, 48, 0.65));
+            border-left: 4px solid var(--blue-primary);
+        }
+
+        .team-panel.red .team-header {
+            flex-direction: row-reverse;
+            text-align: right;
+            background: linear-gradient(270deg, rgba(255, 59, 92, 0.25), rgba(44, 8, 18, 0.65));
+            border-right: 4px solid var(--red-primary);
+        }
+
+        .team-logo {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: #050811;
+            flex-shrink: 0;
+        }
+
+        .team-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .team-side-label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .team-panel.blue .team-side-label {
+            color: var(--blue-primary);
+        }
+
+        .team-panel.red .team-side-label {
+            color: var(--red-primary);
+        }
+
+        .team-name {
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .slots-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .team-panel.red .slots-row {
+            justify-content: flex-end;
+        }
+
+        .slot-box {
+            background: #050811;
+            border-radius: 5px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: var(--text-muted);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .slot-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .slot-ban {
+            width: 46px;
+            height: 46px;
+            font-size: 0.7rem;
+            opacity: 0.9;
+        }
+
+        .slot-ban.blue {
+            border: 1px solid rgba(0, 168, 255, 0.55);
+        }
+
+        .slot-ban.red {
+            border: 1px solid rgba(255, 59, 92, 0.55);
+        }
+
+        .slot-pick {
+            width: 78px;
+            height: 78px;
+            font-size: 0.85rem;
+        }
+
+        .slot-pick.blue {
+            border: 2px solid var(--blue-primary);
+        }
+
+        .slot-pick.red {
+            border: 2px solid var(--red-primary);
+        }
+
+        .center-timer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 16px;
+            background: #050811;
+            border: 1px solid rgba(245, 185, 66, 0.45);
+            border-radius: 8px;
+            min-width: 104px;
+        }
+
+        .timer-label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        #timer-display {
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1.1;
+            color: var(--gold);
+            font-variant-numeric: tabular-nums;
+        }
+
+        #timer-display.urgent {
+            color: var(--red-primary);
+        }
+
+        @media (max-width: 900px) {
+            .draft-board {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .team-panel.red .team-header,
+            .team-panel.red .slots-row {
+                flex-direction: row;
+                justify-content: flex-start;
+                text-align: left;
+            }
+
+            .slot-pick {
+                width: 58px;
+                height: 58px;
+            }
+
+            .slot-ban {
+                width: 38px;
+                height: 38px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay-wrapper">
+        <div class="draft-board">
+            <div class="team-panel blue">
+                <div class="team-header">
+                    <img id="overlay-blue-logo" class="team-logo" alt="Blue Logo">
+                    <div class="team-meta">
+                        <span class="team-side-label">Blue Side</span>
+                        <div id="overlay-blue-name" class="team-name">ONIC ESPORTS</div>
+                    </div>
+                </div>
+                <div id="overlay-blue-bans" class="slots-row"></div>
+                <div id="overlay-blue-picks" class="slots-row"></div>
+            </div>
+
+            <div class="center-timer">
+                <span class="timer-label">Timer</span>
+                <div id="timer-display">30</div>
+            </div>
+
+            <div class="team-panel red">
+                <div class="team-header">
+                    <img id="overlay-red-logo" class="team-logo" alt="Red Logo">
+                    <div class="team-meta">
+                        <span class="team-side-label">Red Side</span>
+                        <div id="overlay-red-name" class="team-name">RRQ HOSHI</div>
+                    </div>
+                </div>
+                <div id="overlay-red-bans" class="slots-row"></div>
+                <div id="overlay-red-picks" class="slots-row"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDCbZZMq7wbigQhRPmxUKj06zm4c9Em0mY",
+            authDomain: "molepgl-draft.firebaseapp.com",
+            databaseURL: "https://molepgl-draft-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "molepgl-draft",
+            storageBucket: "molepgl-draft.firebasestorage.app",
+            messagingSenderId: "89538927316",
+            appId: "1:89538927316:web:e9eee1737e02559398f941",
+            measurementId: "G-MGEMMXKRNT"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const draftRef = ref(db, "mplDraft");
+
+        const normalizeFive = (arr) => {
+            const base = [null, null, null, null, null];
+            if (!Array.isArray(arr)) return base;
+            for (let i = 0; i < 5; i++) {
+                base[i] = arr[i] || null;
+            }
+            return base;
+        };
+
+        function renderSlots(containerId, items, sideClass, type) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            el.innerHTML = "";
+            normalizeFive(items).forEach((hero, idx) => {
+                const div = document.createElement("div");
+                div.className = `slot-box slot-${type} ${sideClass}`;
+                if (hero && hero.img) {
+                    div.innerHTML = `<img src="${hero.img}" alt="${hero.name || ""}">`;
+                } else {
+                    div.textContent = type === "ban" ? `#${idx + 1}` : `P${idx + 1}`;
+                }
+                el.appendChild(div);
+            });
+        }
+
+        function renderOverlayData(data) {
+            if (!data) return;
+
+            const teams = data.teams || {};
+            const blueNameEl = document.getElementById("overlay-blue-name");
+            const redNameEl = document.getElementById("overlay-red-name");
+            const blueLogoEl = document.getElementById("overlay-blue-logo");
+            const redLogoEl = document.getElementById("overlay-red-logo");
+
+            if (blueNameEl) blueNameEl.textContent = teams.blueName || "ONIC ESPORTS";
+            if (redNameEl) redNameEl.textContent = teams.redName || "RRQ HOSHI";
+            if (blueLogoEl && teams.blueLogo) blueLogoEl.src = teams.blueLogo;
+            if (redLogoEl && teams.redLogo) redLogoEl.src = teams.redLogo;
+
+            const state = data.draftState || {};
+            renderSlots("overlay-blue-bans", state.blueBans, "blue", "ban");
+            renderSlots("overlay-blue-picks", state.bluePicks, "blue", "pick");
+            renderSlots("overlay-red-bans", state.redBans, "red", "ban");
+            renderSlots("overlay-red-picks", state.redPicks, "red", "pick");
+
+            const timer = data.timer || {};
+            const timerVal = typeof timer.value === "number" ? timer.value : 30;
+            const timerDisplay = document.getElementById("timer-display");
+            if (timerDisplay) {
+                timerDisplay.textContent = timerVal < 10 ? `0${timerVal}` : `${timerVal}`;
+                if (timer.urgent) timerDisplay.classList.add("urgent");
+                else timerDisplay.classList.remove("urgent");
+            }
+        }
+
+        renderSlots("overlay-blue-bans", [], "blue", "ban");
+        renderSlots("overlay-blue-picks", [], "blue", "pick");
+        renderSlots("overlay-red-bans", [], "red", "ban");
+        renderSlots("overlay-red-picks", [], "red", "pick");
+
+        onValue(draftRef, (snapshot) => {
+            if (snapshot.exists()) {
+                renderOverlayData(snapshot.val());
+            }
+        });
+    </script>
+</body>
+</html>
