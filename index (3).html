@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MPL Overlay System - Mobile Control</title>
+    <style>
+        :root {
+            --bg-dark: #050811;
+            --panel-bg: #0b1326;
+            --card-bg: #101b36;
+            --blue-primary: #00a8ff;
+            --red-primary: #ff3b5c;
+            --gold: #f5b942;
+            --text-light: #ffffff;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* LOCK MOBILE CONTAINER (TANPA LAYOUT DESKTOP LEBAR) */
+        .mobile-shell {
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+        }
+
+        /* LOGIN VIEW */
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+            margin: 48px auto;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 24px 20px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        }
+
+        .login-box h2 {
+            margin-bottom: 18px;
+            font-size: 1.15rem;
+            color: var(--gold);
+            text-align: center;
+            letter-spacing: 0.8px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 6px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="password"] {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-light);
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="password"]:focus {
+            border-color: var(--blue-primary);
+            box-shadow: 0 0 0 2px rgba(0, 168, 255, 0.22);
+        }
+
+        .form-group input[type="text"]::placeholder,
+        .form-group input[type="password"]::placeholder {
+            color: var(--text-muted);
+        }
+
+        .file-pill-wrap {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+        }
+
+        .file-pill-wrap input[type="file"] {
+            width: 100%;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .file-pill-wrap input[type="file"]::file-selector-button {
+            background: var(--text-light);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 700;
+            font-size: 0.78rem;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: none;
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            color: var(--text-light);
+            background: #2563eb;
+            transition: transform 0.15s, opacity 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: var(--bg-dark);
+        }
+
+        .btn-red {
+            background: var(--red-primary);
+            color: var(--text-light);
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 13px;
+            font-size: 0.88rem;
+        }
+
+        /* TOP HEADER BAR */
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .header-title {
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: var(--text-light);
+            text-transform: uppercase;
+        }
+
+        .btn-logout-pill {
+            background: var(--red-primary);
+            color: var(--text-light);
+            border: none;
+            border-radius: 999px;
+            padding: 7px 16px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 59, 92, 0.35);
+        }
+
+        .btn-logout-pill:active {
+            transform: scale(0.96);
+        }
+
+        /* MAIN NAV PILLS BAR (TIM / DRAFT / HERO) */
+        .nav-bar-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 10px;
+            margin-bottom: 12px;
+        }
+
+        .nav-pill {
+            width: 100%;
+            padding: 9px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-pill.nav-tim.active {
+            background: linear-gradient(105deg, var(--blue-primary) 0%, var(--blue-primary) 49%, var(--red-primary) 51%, var(--red-primary) 100%);
+            color: var(--text-light);
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 4px 14px rgba(0, 168, 255, 0.28), 0 4px 14px rgba(255, 59, 92, 0.28);
+        }
+
+        .nav-pill.active:not(.nav-tim) {
+            background: var(--gold);
+            color: var(--bg-dark);
+            border-color: var(--gold);
+            box-shadow: 0 4px 14px rgba(245, 185, 66, 0.3);
+        }
+
+        /* PANEL CARD */
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        /* SIDE SWITCHER (BLUE TIM vs RED TIM) */
+        .side-switch-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .side-pill-btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .side-pill-btn.active-blue {
+            background: var(--blue-primary);
+            color: var(--text-light);
+            border-color: var(--blue-primary);
+            box-shadow: 0 4px 16px rgba(0, 168, 255, 0.4);
+        }
+
+        .side-pill-btn.active-red {
+            background: var(--red-primary);
+            color: var(--text-light);
+            border-color: var(--red-primary);
+            box-shadow: 0 4px 16px rgba(255, 59, 92, 0.4);
+        }
+
+        .team-preview-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 10px 12px;
+            margin-top: 16px;
+        }
+
+        .team-preview-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .team-preview-item img {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            background: var(--bg-dark);
+            flex-shrink: 0;
+        }
+
+        .team-preview-meta {
+            min-width: 0;
+        }
+
+        .team-preview-meta span {
+            display: block;
+            font-size: 0.64rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .team-preview-meta strong {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* DRAFT VIEW MOBILE-FIRST */
+        .draft-board-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .draft-teams-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .draft-team-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .draft-team-badge img {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .draft-team-badge strong {
+            font-size: 0.78rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .timer-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 12px;
+            border-radius: 10px;
+            background: var(--bg-dark);
+            border: 1px solid var(--gold);
+            flex-shrink: 0;
+        }
+
+        #timer-display {
+            font-size: 1.3rem;
+            font-weight: 900;
+            line-height: 1.1;
+            color: var(--gold);
+        }
+
+        #timer-display.urgent {
+            color: var(--red-primary);
+        }
+
+        .draft-lanes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .lane-label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 6px;
+            margin-bottom: 4px;
+        }
+
+        .slots-row-5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+        }
+
+        .controls-bar-mobile {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .status-tag-bar {
+            display: block;
+            text-align: center;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            color: var(--gold);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .dev-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN VIEW -->
+    <div id="login-view" class="login-box">
+        <h2>MPL OVERLAY LOGIN</h2>
+        <form id="login-form">
+            <div class="form-group">
+                <label for="login-user">Username</label>
+                <input id="login-user" type="text" autocomplete="username" placeholder="Masukkan username" required>
+            </div>
+            <div class="form-group">
+                <label for="login-pass">Password</label>
+                <input id="login-pass" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
+            </div>
+            <button type="submit" class="btn btn-gold btn-full">MASUK DASHBOARD</button>
+        </form>
+    </div>
+
+    <!-- MAIN APP SHELL (MOBILE-ONLY LOCKED WIDTH) -->
+    <div id="app-shell" class="mobile-shell hidden">
+        <!-- HEADER BAR -->
+        <div class="header-bar">
+            <div class="header-title">OVERLAY MPL SISTEM</div>
+            <button type="button" class="btn-logout-pill" onclick="logout()">log out</button>
+        </div>
+
+        <!-- TOP PILL TABS (TIM / DRAFT / HERO) -->
+        <div class="nav-bar-panel">
+            <button id="tab-dashboard" type="button" class="nav-pill nav-tim active" onclick="switchView('dashboard')">TIM</button>
+            <button id="tab-draft" type="button" class="nav-pill" onclick="switchView('draft')">DRAFT</button>
+            <button id="tab-developer" type="button" class="nav-pill" onclick="switchView('developer')">HERO</button>
+        </div>
+
+        <!-- VIEW 1: TIM -->
+        <div id="dashboard-view" class="panel">
+            <div class="side-switch-row">
+                <button id="btn-side-blue" type="button" class="side-pill-btn active-blue" onclick="switchTeamSide('blue')">blue tim</button>
+                <button id="btn-side-red" type="button" class="side-pill-btn" onclick="switchTeamSide('red')">red tim</button>
+            </div>
+
+            <!-- Form Blue Side -->
+            <div id="blue-team-form">
+                <div class="form-group">
+                    <label for="input-blue-name">nama tim blue side</label>
+                    <input id="input-blue-name" type="text" value="ONIC ESPORTS" placeholder="Masukkan nama tim biru" oninput="syncTeamData()">
+                </div>
+                <div class="form-group">
+                    <label for="input-blue-url">URL blue tim side (opsional)</label>
+                    <input id="input-blue-url" type="text" placeholder="https://..." oninput="updateLogoUrl('blue', this.value)">
+                </div>
+                <div class="form-group">
+                    <label for="input-blue-file">pilih logo blue side</label>
+                    <div class="file-pill-wrap">
+                        <input id="input-blue-file" type="file" accept="image/*" onchange="updateLogoFile('blue', this)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Red Side -->
+            <div id="red-team-form" class="hidden">
+                <div class="form-group">
+                    <label for="input-red-name">nama tim red side</label>
+                    <input id="input-red-name" type="text" value="RRQ HOSHI" placeholder="Masukkan nama tim merah" oninput="syncTeamData()">
+                </div>
+                <div class="form-group">
+                    <label for="input-red-url">URL red tim side (opsional)</label>
+                    <input id="input-red-url" type="text" placeholder="https://..." oninput="updateLogoUrl('red', this.value)">
+                </div>
+                <div class="form-group">
+                    <label for="input-red-file">pilih logo red side</label>
+                    <div class="file-pill-wrap">
+                        <input id="input-red-file" type="file" accept="image/*" onchange="updateLogoFile('red', this)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Preview Kedua Tim -->
+            <div class="team-preview-strip">
+                <div class="team-preview-item">
+                    <img id="preview-blue-logo" alt="Blue Preview">
+                    <div class="team-preview-meta">
+                        <span style="color: var(--blue-primary);">BLUE SIDE</span>
+                        <strong id="preview-blue-name">ONIC ESPORTS</strong>
+                    </div>
+                </div>
+                <div style="font-weight: 900; color: var(--gold); font-size: 0.8rem; flex-shrink: 0;">VS</div>
+                <div class="team-preview-item" style="flex-direction: row-reverse; text-align: right;">
+                    <img id="preview-red-logo" alt="Red Preview">
+                    <div class="team-preview-meta">
+                        <span style="color: var(--red-primary);">RED SIDE</span>
+                        <strong id="preview-red-name">RRQ HOSHI</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: DRAFT -->
+        <div id="draft-view" class="panel hidden">
+            <div class="draft-board-card">
+                <div class="draft-teams-header">
+                    <div class="draft-team-badge">
+                        <img id="overlay-blue-logo" alt="Blue">
+                        <strong id="overlay-blue-name">ONIC ESPORTS</strong>
+                    </div>
+
+                    <div class="timer-box">
+                        <div id="timer-display">30</div>
+                        <button type="button" class="btn btn-red" style="padding:2px 8px;margin-top:3px;font-size:0.65rem;" onclick="stopTimer()">STOP</button>
+                    </div>
+
+                    <div class="draft-team-badge" style="justify-content: flex-end; text-align: right;">
+                        <strong id="overlay-red-name">RRQ HOSHI</strong>
+                        <img id="overlay-red-logo" alt="Red">
+                    </div>
+                </div>
+
+                <div class="draft-lanes">
+                    <div>
+                        <div class="lane-label" style="color: var(--blue-primary);">Blue Ban</div>
+                        <div id="blue-ban-slots" class="slots-row-5"></div>
+                        <div class="lane-label" style="color: var(--blue-primary);">Blue Pick</div>
+                        <div id="blue-pick-slots" class="slots-row-5"></div>
+                    </div>
+                    <div>
+                        <div class="lane-label" style="color: var(--red-primary); text-align: right;">Red Ban</div>
+                        <div id="red-ban-slots" class="slots-row-5"></div>
+                        <div class="lane-label" style="color: var(--red-primary); text-align: right;">Red Pick</div>
+                        <div id="red-pick-slots" class="slots-row-5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls-bar-mobile">
+                <button id="btn-timer" type="button" class="btn btn-gold" onclick="startOrResetTimer()">TIMER (30s)</button>
+                <button type="button" class="btn btn-red" onclick="resetDraftBoard()">RESET DRAFT</button>
+            </div>
+
+            <span id="active-slot-indicator" class="status-tag-bar">Target: Ban Biru #1</span>
+
+            <div class="form-group" style="margin-bottom: 8px;">
+                <input id="hero-search-input" type="text" placeholder="Cari nama hero..." oninput="renderHeroGrid()">
+            </div>
+            <div id="hero-grid" class="hero-grid"></div>
+        </div>
+
+        <!-- VIEW 3: HERO DEVELOPER -->
+        <div id="developer-view" class="panel hidden">
+            <div class="form-group">
+                <label for="dev-hero-name">Nama Hero</label>
+                <input id="dev-hero-name" type="text" placeholder="Contoh: Granger">
+            </div>
+            <div class="form-group">
+                <label for="dev-hero-url">URL Gambar Hero (opsional)</label>
+                <input id="dev-hero-url" type="text" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label for="dev-hero-file">Upload Gambar Hero (opsional)</label>
+                <div class="file-pill-wrap">
+                    <input id="dev-hero-file" type="file" accept="image/*">
+                </div>
+            </div>
+            <button type="button" class="btn btn-gold btn-full" onclick="addNewHero()">TAMBAH HERO</button>
+            <div id="dev-hero-list" class="dev-list"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDCbZZMq7wbigQhRPmxUKj06zm4c9Em0mY",
+            authDomain: "molepgl-draft.firebaseapp.com",
+            databaseURL: "https://molepgl-draft-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "molepgl-draft",
+            storageBucket: "molepgl-draft.firebasestorage.app",
+            messagingSenderId: "89538927316",
+            appId: "1:89538927316:web:e9eee1737e02559398f941",
+            measurementId: "G-MGEMMXKRNT"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const draftRef = ref(db, "mplDraft");
+
+        function makeAvatarSVG(label, bg1, bg2) {
+            const initials = label.slice(0, 3).toUpperCase();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240">
+                <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
+                </linearGradient></defs>
+                <rect width="200" height="240" fill="url(#g)"/>
+                <circle cx="100" cy="95" r="48" fill="rgba(255,255,255,0.12)"/>
+                <text x="100" y="108" font-family="Arial" font-weight="900" font-size="34" fill="#fff" text-anchor="middle">${initials}</text>
+                <text x="100" y="185" font-family="Arial" font-weight="700" font-size="18" fill="rgba(255,255,255,0.85)" text-anchor="middle">${label.toUpperCase()}</text>
+            </svg>`;
+            return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+        }
+
+        const DEFAULT_BLUE_LOGO = makeAvatarSVG("BLUE", "#0066cc", "#00a8ff");
+        const DEFAULT_RED_LOGO = makeAvatarSVG("RED", "#990024", "#ff3b5c");
+        const DEFAULT_HEROES = [
+            { id: "h1", name: "Fanny", img: makeAvatarSVG("Fanny", "#1d4ed8", "#38bdf8") },
+            { id: "h2", name: "Ling", img: makeAvatarSVG("Ling", "#0f766e", "#2dd4bf") },
+            { id: "h3", name: "Hayabusa", img: makeAvatarSVG("Hayabusa", "#312e81", "#818cf8") },
+            { id: "h4", name: "Joy", img: makeAvatarSVG("Joy", "#b45309", "#fbbf24") },
+            { id: "h5", name: "Nolan", img: makeAvatarSVG("Nolan", "#4338ca", "#60a5fa") },
+            { id: "h6", name: "Suyou", img: makeAvatarSVG("Suyou", "#991b1b", "#f87171") }
+        ];
+
+        const emptySlots = () => [null, null, null, null, null];
+        let teamConfig = JSON.parse(localStorage.getItem("mpl_teams")) || {
+            blueName: "ONIC ESPORTS", blueLogo: DEFAULT_BLUE_LOGO,
+            redName: "RRQ HOSHI", redLogo: DEFAULT_RED_LOGO
+        };
+        let heroes = JSON.parse(localStorage.getItem("mpl_heroes")) || [...DEFAULT_HEROES];
+        let draftState = JSON.parse(localStorage.getItem("mpl_draft_state")) || {
+            blueBans: emptySlots(), redBans: emptySlots(),
+            bluePicks: emptySlots(), redPicks: emptySlots()
+        };
+        let selectedSlotTarget = { type: "blueBans", index: 0 };
+        let timeLeft = 30, timerInterval = null, isTimerRunning = false;
+
+        function pushStateToFirebase() {
+            localStorage.setItem("mpl_teams", JSON.stringify(teamConfig));
+            localStorage.setItem("mpl_heroes", JSON.stringify(heroes));
+            localStorage.setItem("mpl_draft_state", JSON.stringify(draftState));
+            set(draftRef, {
+                teams: teamConfig,
+                timer: { value: timeLeft, urgent: (timeLeft <= 5 && isTimerRunning), running: isTimerRunning },
+                draftState: {
+                    blueBans: draftState.blueBans.map(h => h || null),
+                    redBans: draftState.redBans.map(h => h || null),
+                    bluePicks: draftState.bluePicks.map(h => h || null),
+                    redPicks: draftState.redPicks.map(h => h || null)
+                },
+                heroes: heroes,
+                updatedAt: Date.now()
+            }).catch(err => console.error("Gagal kirim ke Firebase:", err));
+        }
+
+        window.switchTeamSide = function(side) {
+            const blueForm = document.getElementById("blue-team-form");
+            const redForm = document.getElementById("red-team-form");
+            const btnBlue = document.getElementById("btn-side-blue");
+            const btnRed = document.getElementById("btn-side-red");
+
+            if (side === "blue") {
+                blueForm.classList.remove("hidden");
+                redForm.classList.add("hidden");
+                btnBlue.classList.add("active-blue");
+                btnRed.classList.remove("active-red");
+            } else {
+                blueForm.classList.add("hidden");
+                redForm.classList.remove("hidden");
+                btnBlue.classList.remove("active-blue");
+                btnRed.classList.add("active-red");
+            }
+        };
+
+        function updateTimerUI(shouldPush = true) {
+            const display = document.getElementById("timer-display");
+            if (display) {
+                display.textContent = timeLeft < 10 ? `0${timeLeft}` : timeLeft;
+                if (timeLeft <= 5 && isTimerRunning) display.classList.add("urgent");
+                else display.classList.remove("urgent");
+            }
+            if (shouldPush) pushStateToFirebase();
+        }
+
+        window.startOrResetTimer = function() {
+            clearInterval(timerInterval);
+            timeLeft = 30;
+            isTimerRunning = true;
+            updateTimerUI(true);
+            const btn = document.getElementById("btn-timer");
+            if (btn) btn.textContent = "RESET (30s)";
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateTimerUI(true);
+                } else {
+                    clearInterval(timerInterval);
+                    isTimerRunning = false;
+                    if (btn) btn.textContent = "TIMER (30s)";
+                    updateTimerUI(true);
+                }
+            }, 1000);
+        };
+
+        window.stopTimer = function() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            updateTimerUI(true);
+        };
+
+        function isHeroAlreadyUsed(heroId) {
+            return draftState.blueBans.some(h => h && h.id === heroId) ||
+                   draftState.redBans.some(h => h && h.id === heroId) ||
+                   draftState.bluePicks.some(h => h && h.id === heroId) ||
+                   draftState.redPicks.some(h => h && h.id === heroId);
+        }
+
+        window.setSlotTarget = function(type, index) {
+            selectedSlotTarget = { type, index };
+            updateStatusIndicator();
+            renderDraftBoard();
+        };
+
+        window.updateStatusIndicator = function() {
+            const indicator = document.getElementById("active-slot-indicator");
+            if (!indicator) return;
+            const t = selectedSlotTarget.type, idx = selectedSlotTarget.index + 1;
+            const typeName = t === "blueBans" ? `Ban Biru #${idx}` :
+                             t === "redBans" ? `Ban Merah #${idx}` :
+                             t === "bluePicks" ? `Pick Biru #${idx}` : `Pick Merah #${idx}`;
+            indicator.textContent = `Target: ${typeName}`;
+        };
+
+        window.selectHeroForDraft = function(hero) {
+            if (isHeroAlreadyUsed(hero.id)) return;
+            draftState[selectedSlotTarget.type][selectedSlotTarget.index] = hero;
+            renderDraftBoard();
+            renderHeroGrid();
+            startOrResetTimer();
+        };
+
+        window.clearSlot = function(type, index, event) {
+            if (event) event.stopPropagation();
+            draftState[type][index] = null;
+            renderDraftBoard();
+            renderHeroGrid();
+            pushStateToFirebase();
+        };
+
+        window.renderDraftBoard = function() {
+            const renderSlotsContainer = (containerId, typeName, borderColor) => {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = "";
+                const isPick = typeName.includes("Picks");
+                draftState[typeName].forEach((hero, idx) => {
+                    const isSelected = (selectedSlotTarget.type === typeName && selectedSlotTarget.index === idx);
+                    const div = document.createElement("div");
+                    div.style.cssText = `width:100%;aspect-ratio:${isPick ? "3/4" : "1/1"};background:#050811;border:${isSelected ? "2px solid var(--gold)" : `1px solid ${borderColor}`};border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:0.62rem;font-weight:bold;color:var(--text-muted);cursor:pointer;`;
+                    div.onclick = () => setSlotTarget(typeName, idx);
+                    if (hero) {
+                        div.innerHTML = `<img src="${hero.img}" style="width:100%;height:100%;object-fit:cover;" title="Hapus" onclick="clearSlot('${typeName}', ${idx}, event)">`;
+                    } else {
+                        div.textContent = isPick ? `P${idx + 1}` : `#${idx + 1}`;
+                    }
+                    container.appendChild(div);
+                });
+            };
+            renderSlotsContainer("blue-ban-slots", "blueBans", "var(--blue-primary)");
+            renderSlotsContainer("blue-pick-slots", "bluePicks", "var(--blue-primary)");
+            renderSlotsContainer("red-ban-slots", "redBans", "var(--red-primary)");
+            renderSlotsContainer("red-pick-slots", "redPicks", "var(--red-primary)");
+            localStorage.setItem("mpl_draft_state", JSON.stringify(draftState));
+        };
+
+        window.renderHeroGrid = function() {
+            const grid = document.getElementById("hero-grid");
+            if (!grid) return;
+            grid.innerHTML = "";
+            const keyword = (document.getElementById("hero-search-input")?.value || "").toLowerCase();
+            heroes.filter(h => h.name.toLowerCase().includes(keyword)).forEach(hero => {
+                const used = isHeroAlreadyUsed(hero.id);
+                const card = document.createElement("div");
+                card.style.cssText = `background:#050811;border:1px solid var(--border-color);border-radius:8px;padding:5px;text-align:center;${used ? "opacity:0.3;filter:grayscale(100%);cursor:not-allowed;" : "cursor:pointer;"}`;
+                if (!used) card.onclick = () => selectHeroForDraft(hero);
+                card.innerHTML = `<img src="${hero.img}" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px;"><div style="font-size:0.68rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${hero.name}</div>`;
+                grid.appendChild(card);
+            });
+        };
+
+        window.renderDevHeroList = function() {
+            const list = document.getElementById("dev-hero-list");
+            if (!list) return;
+            list.innerHTML = "";
+            heroes.forEach((hero, index) => {
+                const item = document.createElement("div");
+                item.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#050811;padding:8px 12px;border-radius:10px;border:1px solid var(--border-color);";
+                item.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><img src="${hero.img}" style="width:28px;height:28px;object-fit:cover;border-radius:6px;"><span style="font-size:0.8rem;font-weight:600;">${hero.name}</span></div><button type="button" class="btn btn-red" style="padding:4px 10px;font-size:0.7rem;" onclick="deleteHero(${index})">Hapus</button>`;
+                list.appendChild(item);
+            });
+        };
+
+        window.addNewHero = function() {
+            const name = document.getElementById("dev-hero-name").value.trim();
+            const url = document.getElementById("dev-hero-url").value.trim();
+            const fileInput = document.getElementById("dev-hero-file");
+            if (!name) { alert("Nama hero wajib diisi!"); return; }
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    heroes.push({ id: "h_" + Date.now(), name, img: e.target.result });
+                    saveAndRefreshHeroes();
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                heroes.push({ id: "h_" + Date.now(), name, img: url || makeAvatarSVG(name, "#3b82f6", "#1e1b4b") });
+                saveAndRefreshHeroes();
+            }
+        };
+
+        window.deleteHero = function(index) {
+            heroes.splice(index, 1);
+            saveAndRefreshHeroes();
+        };
+
+        function saveAndRefreshHeroes() {
+            renderHeroGrid();
+            renderDevHeroList();
+            document.getElementById("dev-hero-name").value = "";
+            document.getElementById("dev-hero-url").value = "";
+            document.getElementById("dev-hero-file").value = "";
+            pushStateToFirebase();
+        }
+
+        window.syncTeamData = function() {
+            teamConfig.blueName = document.getElementById("input-blue-name").value || "BLUE TEAM";
+            teamConfig.redName = document.getElementById("input-red-name").value || "RED TEAM";
+            document.getElementById("overlay-blue-name").textContent = teamConfig.blueName;
+            document.getElementById("overlay-red-name").textContent = teamConfig.redName;
+            document.getElementById("preview-blue-name").textContent = teamConfig.blueName;
+            document.getElementById("preview-red-name").textContent = teamConfig.redName;
+            document.getElementById("overlay-blue-logo").src = teamConfig.blueLogo;
+            document.getElementById("overlay-red-logo").src = teamConfig.redLogo;
+            document.getElementById("preview-blue-logo").src = teamConfig.blueLogo;
+            document.getElementById("preview-red-logo").src = teamConfig.redLogo;
+            pushStateToFirebase();
+        };
+
+        window.updateLogoUrl = function(side, url) {
+            if (!url) return;
+            if (side === "blue") teamConfig.blueLogo = url;
+            else teamConfig.redLogo = url;
+            syncTeamData();
+        };
+
+        window.updateLogoFile = function(side, input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    if (side === "blue") teamConfig.blueLogo = e.target.result;
+                    else teamConfig.redLogo = e.target.result;
+                    syncTeamData();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+
+        window.resetDraftBoard = function() {
+            draftState = { blueBans: emptySlots(), redBans: emptySlots(), bluePicks: emptySlots(), redPicks: emptySlots() };
+            selectedSlotTarget = { type: "blueBans", index: 0 };
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timeLeft = 30;
+            const btn = document.getElementById("btn-timer");
+            if (btn) btn.textContent = "TIMER (30s)";
+            renderDraftBoard();
+            renderHeroGrid();
+            updateStatusIndicator();
+            updateTimerUI(true);
+        };
+
+        window.switchView = function(name) {
+            ["dashboard-view", "draft-view", "developer-view"].forEach(id => document.getElementById(id).classList.add("hidden"));
+            document.getElementById(`${name}-view`).classList.remove("hidden");
+
+            ["tab-dashboard", "tab-draft", "tab-developer"].forEach(id => document.getElementById(id).classList.remove("active"));
+            document.getElementById(`tab-${name}`).classList.add("active");
+
+            if (name === "developer") renderDevHeroList();
+        };
+
+        window.logout = function() {
+            document.getElementById("app-shell").classList.add("hidden");
+            document.getElementById("login-view").classList.remove("hidden");
+        };
+
+        document.getElementById("login-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const u = document.getElementById("login-user").value.trim();
+            const p = document.getElementById("login-pass").value.trim();
+            if (u === "fajrul" && p === "12345") {
+                document.getElementById("login-view").classList.add("hidden");
+                document.getElementById("app-shell").classList.remove("hidden");
+                syncTeamData();
+                renderDraftBoard();
+                renderHeroGrid();
+                renderDevHeroList();
+            } else {
+                alert("Username/Password salah!");
+            }
+        });
+
+        async function initApp() {
+            try {
+                const snap = await get(draftRef);
+                if (!snap.exists()) {
+                    pushStateToFirebase();
+                } else {
+                    const data = snap.val();
+                    if (data.teams) {
+                        teamConfig = { ...teamConfig, ...data.teams };
+                        document.getElementById("input-blue-name").value = teamConfig.blueName || "ONIC ESPORTS";
+                        document.getElementById("input-red-name").value = teamConfig.redName || "RRQ HOSHI";
+                    }
+                    if (data.draftState) {
+                        draftState = {
+                            blueBans: [...emptySlots(), ...(data.draftState.blueBans || [])].slice(-5),
+                            redBans: [...emptySlots(), ...(data.draftState.redBans || [])].slice(-5),
+                            bluePicks: [...emptySlots(), ...(data.draftState.bluePicks || [])].slice(-5),
+                            redPicks: [...emptySlots(), ...(data.draftState.redPicks || [])].slice(-5)
+                        };
+                    }
+                    if (Array.isArray(data.heroes) && data.heroes.length > 0) heroes = data.heroes;
+                    if (data.timer && typeof data.timer.value === "number") timeLeft = data.timer.value;
+                }
+            } catch (err) {
+                console.error("Init Firebase error:", err);
+            }
+            syncTeamData();
+            renderHeroGrid();
+            renderDraftBoard();
+            updateTimerUI(false);
+            updateStatusIndicator();
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
